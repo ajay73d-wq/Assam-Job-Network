@@ -1,0 +1,135 @@
+<head>
+  <meta charset="UTF-8">
+  <title>Assam Job Network | Latest Jobs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .hero {
+      background: linear-gradient(to right, #0d6efd, #0a58ca);
+      color: white;
+      padding: 80px 0;
+    }
+    .job-card:hover {
+      transform: scale(1.03);
+      transition: 0.3s;
+    }
+    footer {
+      background: #000;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#">Assam Job Network</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#jobs">Jobs</a></li>
+        <li class="nav-item"><a class="nav-link" href="#subscription">Subscription</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">about</a></li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero text-center">
+  <div class="container">
+    <h1 class="fw-bold">Latest Assam Government & Private Jobs</h1>
+    <p class="mt-3">Daily Job Updates | Trusted Information</p>
+    <a href="#jobs" class="btn btn-light btn-lg mt-3">View Latest Jobs</a>
+  </div>
+</section>
+
+<!-- JOB SECTION -->
+<section id="jobs" class="py-5">
+  <div class="container">
+    <h2 class="text-center mb-4">Latest Jobs</h2>
+
+    <div class="row">
+      <div class="col-md-4">
+        <div class="card job-card shadow mb-4">
+          <div class="card-body">
+            <h5>Urgent Hiring Staff</h5>
+            <p>Post: Stock body</p>
+            <p>Company: Adidas Outlet</p>
+	    <p>Location: Beharbari,Guwahati</p>
+	     <p>Salary: Upto 14k</p>
+	     <p>Qualification: Min 10th pass</p>
+            <a href="#" class="btn btn-primary btn-sm">Apply Now</a>
+          </div>
+        </div>
+      </div>
+
+<!-- SUBSCRIPTION -->
+<section id="subscription" class="bg-light py-5">
+  <div class="container text-center">
+    <h2>Paid Subscription</h2>
+    <p class="fs-4">Only ₹49 for Full Job Access</p>
+    <button class="btn btn-success btn-lg">Subscribe Now</button>
+    <p class="mt-3 text-muted">UPI | PhonePe | Google Pay</p>
+  </div>
+</section>
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Subscribe ₹49</title>
+</head>
+<body style="text-align:center; padding:50px;">
+
+<h2>Unlock Premium Jobs</h2>
+<h3>Pay ₹49 Only</h3>
+
+<!-- UPI PAY BUTTON -->
+<a href="upi://pay?pa=ajay73d@okicici&pn=Assam Job Network&am=49&cu=INR"
+   class="btn btn-success btn-lg">
+   Pay ₹49 via UPI
+</a>
+
+<br><br>
+
+</button>
+
+<script>
+function paymentDone(){
+  // Manual confirmation (initial stage)
+  localStorage.setItem("isPaid","true");
+  alert("Payment successful! Jobs unlocked.");
+  window.location.href = "jobs.html";
+}
+</script>
+
+</body>
+</html>
+
+
+
+<!-- CONTACT -->
+<section id="contact" class="py-5">
+  <div class="container text-center">
+    <h2>Contact Us</h2>
+    <p>Email: das76adas@gmail.com</p>
+    <p>WhatsApp: +91 7637997738</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="text-center py-3">
+  © 2025 Assam Job Network | All Rights Reserved
+</footer>
