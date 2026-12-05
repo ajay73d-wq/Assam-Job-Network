@@ -1,135 +1,885 @@
 <head>
-  <meta charset="UTF-8">
-  <title>Assam Job Network | Latest Jobs</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <!-- Bootstrap 5 CDN -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EOSS Discount & Barcode Scanner</title>
+  <!-- SheetJS for fast Excel parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- html5-qrcode for mobile camera barcode scanning -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
+    :root {
+      --primary: #9b1b30;
+      --primary-dark: #751223;
+      --accent: #f59e0b;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
     body {
-      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
     }
-    .hero {
-      background: linear-gradient(to right, #0d6efd, #0a58ca);
-      color: white;
-      padding: 80px 0;
-    }
-    .job-card:hover {
-      transform: scale(1.03);
-      transition: 0.3s;
-    }
-    footer {
-      background: #000;
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Upload Box */
+    .upload-area {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .upload-area:active {
+      background: #eef2ff;
+      border-color: var(--primary);
+    }
+
+    .upload-area input[type="file"] {
+      display: none;
+    }
+
+    .upload-btn-label {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .btn-small {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Scanner Controls */
+    .cam-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-stop {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      display: none;
+      margin-bottom: 10px;
+    }
+
+    /* Search Input */
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+      border-left: 5px solid var(--success);
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .result-card.not-found {
+      border-left-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .promo-banner {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .promo-banner.no-promo {
+      background: linear-gradient(135deg, #4b5563, #374151);
+    }
+
+    .promo-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.9;
+    }
+
+    .promo-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .price-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 4px;
+    }
+
+    .price-box .lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .price-box .val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .price-box.net .val {
+      color: var(--success);
+    }
+
+    .price-box.mrp .val {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .details-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .details-table td:first-child {
+      color: var(--muted);
+      font-weight: 600;
+      width: 38%;
+    }
+
+    .details-table td:last-child {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* History */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-left strong {
+      display: block;
+      color: var(--text);
+    }
+
+    .history-left span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .history-right {
+      text-align: right;
+    }
+
+    .history-promo {
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
     }
   </style>
 </head>
-
 <body>
-<!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+  <header>
+    <h1>EOSS Discount Scanner</h1>
+    <p>Upload Excel &bull; Scan EAN Barcode &bull; Check Offer</p>
+  </header>
+
   <div class="container">
-    <a class="navbar-brand fw-bold" href="#">Assam Job Network</a>
-    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="#jobs">Jobs</a></li>
-        <li class="nav-item"><a class="nav-link" href="#subscription">Subscription</a></li>
-        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-        <li class="nav-item"><a class="nav-link" href="#about">about</a></li>
-
-      </ul>
-    </div>
-  </div>
-</nav>
-
-<!-- HERO SECTION -->
-<section class="hero text-center">
-  <div class="container">
-    <h1 class="fw-bold">Latest Assam Government & Private Jobs</h1>
-    <p class="mt-3">Daily Job Updates | Trusted Information</p>
-    <a href="#jobs" class="btn btn-light btn-lg mt-3">View Latest Jobs</a>
-  </div>
-</section>
-
-<!-- JOB SECTION -->
-<section id="jobs" class="py-5">
-  <div class="container">
-    <h2 class="text-center mb-4">Latest Jobs</h2>
-
-    <div class="row">
-      <div class="col-md-4">
-        <div class="card job-card shadow mb-4">
-          <div class="card-body">
-            <h5>Urgent Hiring Staff</h5>
-            <p>Post: Stock body</p>
-            <p>Company: Adidas Outlet</p>
-	    <p>Location: Beharbari,Guwahati</p>
-	     <p>Salary: Upto 14k</p>
-	     <p>Qualification: Min 10th pass</p>
-            <a href="#" class="btn btn-primary btn-sm">Apply Now</a>
-          </div>
-        </div>
+    <!-- Step 1: Excel Upload -->
+    <div class="card">
+      <div class="section-title">
+        <span>1. Offer Excel File</span>
+        <button id="clearDataBtn" class="btn-small" style="display:none;" onclick="clearStoredData()">Reset Data</button>
       </div>
 
-<!-- SUBSCRIPTION -->
-<section id="subscription" class="bg-light py-5">
-  <div class="container text-center">
-    <h2>Paid Subscription</h2>
-    <p class="fs-4">Only ₹49 for Full Job Access</p>
-    <button class="btn btn-success btn-lg">Subscribe Now</button>
-    <p class="mt-3 text-muted">UPI | PhonePe | Google Pay</p>
+      <label class="upload-area" for="excelFile">
+        <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" />
+        <div class="upload-btn-label">📂 Choose Excel File</div>
+        <div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">
+          Supports .xlsx, .xls, .csv (Saves offline on phone)
+        </div>
+      </label>
+
+      <div id="loader" class="loader">⏳ Reading Excel rows... Please wait...</div>
+
+      <div class="status-bar">
+        <span id="dbStatus" class="badge badge-warn">No Excel Loaded</span>
+        <span id="promoHeaderInfo" style="font-size:0.75rem; color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <!-- Step 2: Scan or Search -->
+    <div class="card">
+      <div class="section-title">
+        <span>2. Scan Barcode or Enter EAN / Style</span>
+      </div>
+
+      <div class="cam-controls">
+        <button id="startCamBtn" class="btn btn-primary" onclick="startScanner()">📷 Start Camera Scan</button>
+        <button id="stopCamBtn" class="btn btn-stop" style="display:none;" onclick="stopScanner()">⏹ Stop Camera</button>
+      </div>
+
+      <div id="reader"></div>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="manualInput"
+          placeholder="Scan or type EAN / Brand Style..."
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter') handleManualSearch()"
+        />
+        <button class="btn btn-primary" style="flex:0 0 85px;" onclick="handleManualSearch()">Check</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Result Display -->
+    <div id="resultCard" class="card result-card"></div>
+
+    <!-- Recent Scans -->
+    <div id="historyCard" class="card" style="display:none;">
+      <div class="section-title">
+        <span>Recent Scans</span>
+        <button class="btn-small" onclick="clearHistory()">Clear</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
   </div>
-</section>
 
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Subscribe ₹49</title>
-</head>
-<body style="text-align:center; padding:50px;">
+  <script>
+    // In-memory lookup maps
+    let eanMap = new Map();
+    let styleList = [];
+    let promoColumnTitle = "Promo";
+    let html5QrCode = null;
+    let isScanning = false;
+    let scanHistory = [];
 
-<h2>Unlock Premium Jobs</h2>
-<h3>Pay ₹49 Only</h3>
+    // IndexedDB setup to persist large Excel files (10,000+ rows) offline
+    const DB_NAME = "EossDiscountDB";
+    const STORE_NAME = "excelStore";
 
-<!-- UPI PAY BUTTON -->
-<a href="upi://pay?pa=ajay73d@okicici&pn=Assam Job Network&am=49&cu=INR"
-   class="btn btn-success btn-lg">
-   Pay ₹49 via UPI
-</a>
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-<br><br>
+    async function saveToDB(payload) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(payload, "latestDataset");
+      } catch (err) {
+        console.warn("IndexedDB save skipped:", err);
+      }
+    }
 
-</button>
+    async function loadFromDB() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).get("latestDataset");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (err) {
+        return null;
+      }
+    }
 
-<script>
-function paymentDone(){
-  // Manual confirmation (initial stage)
-  localStorage.setItem("isPaid","true");
-  alert("Payment successful! Jobs unlocked.");
-  window.location.href = "jobs.html";
-}
-</script>
+    async function clearStoredData() {
+      if (!confirm("Remove saved Excel data from this phone?")) return;
+      eanMap.clear();
+      styleList = [];
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete("latestDataset");
+      } catch (e) {}
+      updateStatusUI(0, "");
+      document.getElementById("resultCard").style.display = "none";
+    }
 
+    function updateStatusUI(count, promoTitle, fileName = "") {
+      const statusEl = document.getElementById("dbStatus");
+      const clearBtn = document.getElementById("clearDataBtn");
+      const infoEl = document.getElementById("promoHeaderInfo");
+
+      if (count > 0) {
+        statusEl.className = "badge badge-ok";
+        statusEl.textContent = `✅ ${count.toLocaleString()} Items Ready`;
+        clearBtn.style.display = "inline-block";
+        infoEl.textContent = fileName ? `${fileName}` : promoTitle;
+      } else {
+        statusEl.className = "badge badge-warn";
+        statusEl.textContent = "No Excel Loaded";
+        clearBtn.style.display = "none";
+        infoEl.textContent = "";
+      }
+    }
+
+    // Build lookup index from normalized array of items
+    function buildIndex(items, promoTitle, fileName) {
+      eanMap.clear();
+      styleList = items;
+      promoColumnTitle = promoTitle || "Promo";
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.ean) {
+          eanMap.set(item.ean, item);
+        }
+      }
+      updateStatusUI(items.length, promoColumnTitle, fileName);
+    }
+
+    // Load saved dataset on startup
+    window.addEventListener("DOMContentLoaded", async () => {
+      const saved = await loadFromDB();
+      if (saved && saved.items && saved.items.length > 0) {
+        buildIndex(saved.items, saved.promoTitle, saved.fileName);
+      }
+    });
+
+    // Handle Excel File Upload
+    document.getElementById("excelFile").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const loader = document.getElementById("loader");
+      loader.style.display = "block";
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        setTimeout(() => {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+
+            // Prefer sheet named 'discount' (case-insensitive), else first sheet
+            let targetSheetName = workbook.SheetNames[0];
+            for (const name of workbook.SheetNames) {
+              if (name.toLowerCase().includes("discount")) {
+                targetSheetName = name;
+                break;
+              }
+            }
+
+            const sheet = workbook.Sheets[targetSheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+            // Auto-detect header row (scans first 10 rows for 'EAN')
+            let headerRowIndex = 0;
+            for (let r = 0; r < Math.min(10, rows.length); r++) {
+              const rowStr = rows[r].join(" ").toLowerCase();
+              if (rowStr.includes("ean")) {
+                headerRowIndex = r;
+                break;
+              }
+            }
+
+            const headers = rows[headerRowIndex].map((h) => String(h).trim());
+
+            // Map columns dynamically
+            let colEAN = headers.findIndex((h) => h.toLowerCase().includes("ean"));
+            let colStyle = headers.findIndex((h) => h.toLowerCase().includes("style"));
+            let colColor = headers.findIndex((h) => h.toLowerCase().includes("col"));
+            let colCat = headers.findIndex((h) => h.toLowerCase().includes("cat"));
+            let colSeason = headers.findIndex((h) => h.toLowerCase().includes("season"));
+            let colMRP = headers.findIndex((h) => h.toLowerCase().includes("mrp"));
+            let colPromo = headers.findIndex(
+              (h) => h.toLowerCase().includes("promo") || h.toLowerCase().includes("disc") || h.toLowerCase().includes("offer")
+            );
+
+            // Fallback to exact layout in screenshot if needed
+            if (colEAN === -1) colEAN = 0;
+            if (colStyle === -1) colStyle = 1;
+            if (colColor === -1) colColor = 2;
+            if (colCat === -1) colCat = 3;
+            if (colSeason === -1) colSeason = 4;
+            if (colMRP === -1) colMRP = 5;
+            if (colPromo === -1) colPromo = 6;
+
+            const detectedPromoHeader = headers[colPromo] || "Promo";
+            const parsedItems = [];
+
+            for (let r = headerRowIndex + 1; r < rows.length; r++) {
+              const row = rows[r];
+              if (!row || row.length === 0) continue;
+
+              // Clean EAN (handle scientific notation or spaces if any)
+              let rawEan = row[colEAN];
+              if (rawEan === undefined || rawEan === null || rawEan === "") continue;
+              let ean = String(rawEan).trim().replace(/\.0$/, "");
+
+              const style = colStyle >= 0 ? String(row[colStyle] || "").trim() : "";
+              const color = colColor >= 0 ? String(row[colColor] || "").trim() : "";
+              const category = colCat >= 0 ? String(row[colCat] || "").trim() : "";
+              const season = colSeason >= 0 ? String(row[colSeason] || "").trim() : "";
+              const mrpRaw = colMRP >= 0 ? String(row[colMRP] || "").trim() : "";
+              const promo = colPromo >= 0 ? String(row[colPromo] || "").trim() : "";
+
+              if (!ean && !style) continue;
+
+              parsedItems.push({
+                ean,
+                style,
+                color,
+                category,
+                season,
+                mrpRaw,
+                promo
+              });
+            }
+
+            buildIndex(parsedItems, detectedPromoHeader, file.name);
+            saveToDB({
+              items: parsedItems,
+              promoTitle: detectedPromoHeader,
+              fileName: file.name
+            });
+
+            loader.style.display = "none";
+            alert(`Loaded ${parsedItems.length.toLocaleString()} items from "${targetSheetName}"!`);
+          } catch (err) {
+            loader.style.display = "none";
+            alert("Error reading Excel file: " + err.message);
+          }
+        }, 50);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // Camera Barcode Scanner
+    async function startScanner() {
+      if (eanMap.size === 0) {
+        alert("Please upload the Excel file first!");
+        return;
+      }
+
+      const readerEl = document.getElementById("reader");
+      readerEl.style.display = "block";
+      document.getElementById("startCamBtn").style.display = "none";
+      document.getElementById("stopCamBtn").style.display = "flex";
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode("reader");
+      }
+
+      try {
+        isScanning = true;
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 12,
+            qrbox: { width: 260, height: 130 },
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.UPC_A,
+              Html5QrcodeSupportedFormats.UPC_E
+            ]
+          },
+          (decodedText) => {
+            const cleanCode = decodedText.trim();
+            document.getElementById("manualInput").value = cleanCode;
+            playBeep();
+            if (navigator.vibrate) navigator.vibrate(100);
+            lookupCode(cleanCode);
+            // Pause briefly so it doesn't fire 10 times a second
+            stopScanner();
+          },
+          () => {}
+        );
+      } catch (err) {
+        isScanning = false;
+        readerEl.style.display = "none";
+        document.getElementById("startCamBtn").style.display = "flex";
+        document.getElementById("stopCamBtn").style.display = "none";
+        alert("Camera error: Make sure camera permission is allowed and page is opened via HTTPS or localhost.");
+      }
+    }
+
+    async function stopScanner() {
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+        isScanning = false;
+      }
+      document.getElementById("reader").style.display = "none";
+      document.getElementById("startCamBtn").style.display = "flex";
+      document.getElementById("stopCamBtn").style.display = "none";
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 1000;
+        gain.gain.value = 0.15;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), 110);
+      } catch (e) {}
+    }
+
+    function handleManualSearch() {
+      const q = document.getElementById("manualInput").value.trim();
+      if (!q) return;
+      lookupCode(q);
+    }
+
+    function parseMRP(mrpStr) {
+      const num = parseFloat(String(mrpStr).replace(/[^0-9.]/g, ""));
+      return isNaN(num) ? 0 : num;
+    }
+
+    function calculateNetPrice(mrp, promoStr) {
+      if (!mrp || !promoStr) return { net: mrp, saved: 0 };
+      const p = promoStr.toLowerCase();
+
+      // Match percentage discount like "50% Off" or "40%"
+      const pctMatch = p.match(/(\d+(?:\.\d+)?)\s*%/);
+      if (pctMatch) {
+        const pct = parseFloat(pctMatch[1]);
+        const saved = Math.round((mrp * pct) / 100);
+        return { net: mrp - saved, saved };
+      }
+
+      // Match flat amount off like "Flat 500 Off" or "Rs 500 Off"
+      const flatMatch = p.match(/(?:flat|rs\.?|₹)\s*(\d+(?:\.\d+)?)/);
+      if (flatMatch) {
+        const saved = parseFloat(flatMatch[1]);
+        return { net: Math.max(0, mrp - saved), saved };
+      }
+
+      return { net: mrp, saved: 0 };
+    }
+
+    function lookupCode(query) {
+      if (eanMap.size === 0) {
+        alert("Please upload the Excel file first!");
+        return;
+      }
+
+      const qClean = query.trim();
+      const qUpper = qClean.toUpperCase();
+
+      // 1. Exact EAN match
+      let item = eanMap.get(qClean);
+
+      // 2. Partial EAN or Brand Style match if exact EAN not found
+      if (!item) {
+        item = styleList.find(
+          (row) =>
+            row.ean.endsWith(qClean) ||
+            row.style.toUpperCase() === qUpper ||
+            row.style.toUpperCase().includes(qUpper)
+        );
+      }
+
+      renderResult(item, qClean);
+    }
+
+    function renderResult(item, searchedQuery) {
+      const card = document.getElementById("resultCard");
+      card.style.display = "block";
+
+      if (!item) {
+        card.className = "card result-card not-found";
+        card.innerHTML = `
+          <div style="text-align:center; padding:10px 0;">
+            <div style="font-size:1.8rem;">❌</div>
+            <div style="font-weight:800; color:var(--danger); font-size:1.1rem; margin-top:4px;">EAN / Style Not Found</div>
+            <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">Searched: <strong>${escapeHTML(searchedQuery)}</strong></div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:6px;">This item may be Fresh / Non-EOSS or not in the uploaded sheet.</div>
+          </div>
+        `;
+        return;
+      }
+
+      card.className = "card result-card";
+      const mrpNum = parseMRP(item.mrpRaw);
+      const promoText = item.promo || "No Discount";
+      const hasDiscount = promoText && !["0%", "no", "fresh", "none", "-"].includes(promoText.toLowerCase());
+      const { net, saved } = calculateNetPrice(mrpNum, promoText);
+
+      card.innerHTML = `
+        <div class="promo-banner ${hasDiscount ? "" : "no-promo"}">
+          <div class="promo-label">${escapeHTML(promoColumnTitle)}</div>
+          <div class="promo-value">${escapeHTML(promoText)}</div>
+        </div>
+
+        ${
+          mrpNum > 0
+            ? `<div class="price-grid">
+                <div class="price-box mrp">
+                  <div class="lbl">MRP</div>
+                  <div class="val">₹${mrpNum.toLocaleString("en-IN")}</div>
+                </div>
+                <div class="price-box net">
+                  <div class="lbl">OFFER PRICE</div>
+                  <div class="val">₹${net.toLocaleString("en-IN")}</div>
+                </div>
+                <div class="price-box">
+                  <div class="lbl">SAVINGS</div>
+                  <div class="val" style="color:#b45309;">₹${saved.toLocaleString("en-IN")}</div>
+                </div>
+              </div>`
+            : ""
+        }
+
+        <table class="details-table">
+          <tr><td>EAN Number</td><td>${escapeHTML(item.ean)}</td></tr>
+          <tr><td>Brand Style</td><td>${escapeHTML(item.style || "-")}</td></tr>
+          <tr><td>Base Colour</td><td>${escapeHTML(item.color || "-")}</td></tr>
+          <tr><td>Category</td><td>${escapeHTML(item.category || "-")}</td></tr>
+          <tr><td>Season</td><td>${escapeHTML(item.season || "-")}</td></tr>
+        </table>
+      `;
+
+      addToHistory(item);
+    }
+
+    function addToHistory(item) {
+      scanHistory = scanHistory.filter((h) => h.ean !== item.ean);
+      scanHistory.unshift(item);
+      if (scanHistory.length > 10) scanHistory.pop();
+
+      const historyCard = document.getElementById("historyCard");
+      const historyList = document.getElementById("historyList");
+      historyCard.style.display = "block";
+
+      historyList.innerHTML = scanHistory
+        .map(
+          (h) => `
+          <div class="history-item" onclick="lookupCode('${escapeHTML(h.ean)}')">
+            <div class="history-left">
+              <strong>${escapeHTML(h.style || h.ean)} (${escapeHTML(h.color || "-")})</strong>
+              <span>EAN: ${escapeHTML(h.ean)} &bull; MRP: ₹${escapeHTML(h.mrpRaw)}</span>
+            </div>
+            <div class="history-right">
+              <span class="history-promo">${escapeHTML(h.promo || "No Offer")}</span>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function clearHistory() {
+      scanHistory = [];
+      document.getElementById("historyCard").style.display = "none";
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+  </script>
 </body>
 </html>
-
-
-
-<!-- CONTACT -->
-<section id="contact" class="py-5">
-  <div class="container text-center">
-    <h2>Contact Us</h2>
-    <p>Email: das76adas@gmail.com</p>
-    <p>WhatsApp: +91 7637997738</p>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer class="text-center py-3">
-  © 2025 Assam Job Network | All Rights Reserved
-</footer>
